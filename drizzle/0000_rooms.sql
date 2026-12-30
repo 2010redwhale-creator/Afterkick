@@ -1,0 +1,8 @@
+CREATE TABLE rooms (
+  code TEXT PRIMARY KEY,
+  home TEXT NOT NULL,
+  away TEXT,
+  state TEXT NOT NULL,
+  version INTEGER NOT NULL DEFAULT 0,
+  expires INTEGER NOT NULL
+);

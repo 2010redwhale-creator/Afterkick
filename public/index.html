@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#081211">
+  <meta name="description" content="친구와 브라우저에서 즐기는 실시간 1대1 축구">
+  <title>AFTERKICK · 온라인 축구</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="/" id="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>AFTERKICK</a>
+    <div class="top-right"><button class="quiet" id="sound" aria-pressed="false">함성 꺼짐</button><div class="connection" id="connection"><i></i><span>3D 온라인 축구</span></div></div>
+  </header>
+
+  <main>
+    <section id="lobby" class="lobby">
+      <div class="hero">
+        <p class="eyebrow"><span></span> MATCHDAY</p>
+        <h1>선발 라인업</h1>
+        <div class="formations" aria-label="포메이션 선택">
+          <button aria-pressed="true">4-3-3</button>
+          <button aria-pressed="false">4-4-2</button>
+          <button aria-pressed="false">4-2-3-1</button>
+        </div>
+        <canvas id="board" width="840" height="501" aria-label="포지션별 선발 선수와 등번호"></canvas>
+        <div class="hero-foot">11 대 11 <i></i> 전·후반 각 90초 <i></i> 감독 1 대 1</div>
+      </div>
+
+      <div class="panel lobby-panel">
+        <div class="panel-head">
+          <p class="panel-kicker">MATCH LOBBY</p>
+          <h2 id="lobby-title">경기 대기실</h2>
+          <p id="lobby-info">방을 만들거나 친구의 방에 참가하세요.</p>
+        </div>
+        <form id="lobby-form">
+          <label for="name">닉네임</label>
+          <input id="name" name="name" type="text" maxlength="12" autocomplete="nickname" placeholder="선수 이름">
+          <label class="direct"><input type="checkbox" id="direct" checked>친구와 직접 연결 · 상대에게 IP가 보일 수 있습니다</label>
+          <div id="create-options">
+            <button class="primary" id="create" type="button"><span class="button-icon" aria-hidden="true">＋</span> 새 경기 만들기</button>
+            <div class="divider"><span>또는 방 코드로 참가</span></div>
+          </div>
+          <label class="sr-only" for="code">방 코드</label>
+          <div class="join-row">
+            <input id="code" name="code" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="방 코드">
+            <button class="secondary" id="join" type="submit">참가</button>
+          </div>
+          <p class="error" id="lobby-error" role="alert" hidden></p>
+        </form>
+        <fieldset class="difficulty">
+          <legend>컴퓨터 난이도</legend>
+          <div class="levels">
+            <button type="button" id="level-1" aria-pressed="false">입문</button>
+            <button type="button" id="level-2" aria-pressed="false">쉬움</button>
+            <button type="button" id="level-3" aria-pressed="true">보통</button>
+            <button type="button" id="level-4" aria-pressed="false">어려움</button>
+            <button type="button" id="level-5" aria-pressed="false">극악</button>
+          </div>
+          <p id="level-info" aria-live="polite">3단계 · 균형 잡힌 공수 전환</p>
+        </fieldset>
+        <button class="practice" id="practice" type="button"><span aria-hidden="true">◎</span> 컴퓨터와 경기하기</button>
+      </div>
+    </section>
+
+    <section id="arena" class="arena" hidden>
+      <div class="matchbar">
+        <button class="quiet" id="exit" type="button">나가기</button>
+        <div class="scoreboard">
+          <div class="team home"><i></i><span id="home-name">홈</span></div>
+          <div class="score-center"><span id="home-score">0</span><span class="period-clock"><span id="period">전반</span><time id="clock">1:30</time></span><span id="away-score">0</span></div>
+          <div class="team away"><i></i><span id="away-name">원정</span></div>
+        </div>
+        <button class="quiet" id="invite" type="button" aria-label="초대 링크 복사">초대 링크</button>
+      </div>
+      <div class="field" id="field">
+        <canvas id="pitch" width="1120" height="660" aria-label="축구 경기장"></canvas>
+        <div id="touch-pad" hidden>
+          <div id="stick" aria-label="이동 조이스틱"><i></i></div>
+          <div id="actions">
+            <button id="shoot-pad" data-control="shoot" type="button">슛</button>
+            <button id="through-pad" data-control="through" type="button">스루패스</button>
+            <button id="pass-pad" data-control="pass" type="button">패스</button>
+            <button id="sprint-pad" data-control="sprint" type="button">질주·개인기</button>
+          </div>
+          <button type="button" id="tactic-pad">균형</button>
+        </div>
+        <canvas id="radar" width="360" height="230" aria-label="전체 경기장 미니맵"></canvas>
+        <div id="player-info"><b id="current"></b><span id="formation"></span></div>
+        <div id="instructions"><button class="quiet" id="keys-help">조작법</button></div>
+        <div id="power-gauge" hidden><div class="track"><i id="power-fill"></i></div><b id="power-value"></b></div>
+        <div id="aim-info" hidden>
+          <span id="aim-label"></span>
+        </div>
+        <span id="restart-tip" hidden></span>
+        <div id="goal-reel" hidden>
+          <strong id="reel-label">GOAL!</strong>
+          <button type="button" id="skip-replay" hidden>건너뛰기 <span>Space</span> ↠</button>
+        </div>
+        <div class="overlay" id="overlay">
+          <div class="panel match-panel" id="match-panel">
+            <p class="panel-kicker" id="match-kicker">MATCH ROOM</p>
+            <h2 id="match-title"></h2>
+            <p id="match-info" role="status"></p>
+            <div class="room-share" id="room-share"><input id="invite-url" readonly aria-label="초대 주소"><button class="secondary" type="button" id="copy">복사</button></div>
+            <button class="primary" id="ready" type="button">경기 준비</button>
+            <p id="match-error" class="error" role="alert" hidden></p>
+          </div>
+          <div class="event" id="event" hidden></div>
+        </div>
+      </div>
+      <div class="matchfooter">
+        <div class="stamina"><span>체력</span><div><i id="stamina-fill"></i></div></div>
+        <span class="match-hint" id="match-hint">숫자 1 · 2 · 3으로 수비 · 균형 · 공격 전환</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="controls">
+    <div class="help-actions">
+      <button class="quiet" type="button" id="input-mode">터치로 전환</button>
+      <label class="camera-setting">카메라
+        <select id="camera-view" class="quiet">
+          <option value="close">가까이</option>
+          <option value="normal" selected>기본</option>
+          <option value="wide">넓게</option>
+        </select>
+      </label>
+      <button class="quiet" type="button" id="close-help">닫기</button>
+    </div>
+    <div class="touch-help">
+      <strong>왼쪽 스틱으로 이동 · 오른쪽 버튼으로 조작</strong>
+      <p>가볍게 누르면 기본 동작, 길게 누르면 세기가 올라갑니다. 삼각형 방향으로 쓸고 손을 떼세요.</p>
+      <dl>
+        <dt>패스</dt><dd>↑ 로빙 패스　← 강한 패스　↓ 패스 후 침투　→ 드리븐 로빙 패스</dd>
+        <dt>스루패스</dt><dd>탭 전방 공간으로 패스　↑ 로빙 스루　↓ 동료 침투 요청</dd>
+        <dt>게이지</dt><dd>길게 누르면 슛은 더 강하고 높게, 스루패스는 더 깊게 나갑니다.</dd>
+        <dt>슛</dt><dd>↑ 칩슛　↓ 감아차기　→ 파워슛 (느린 충전)　← 슛페이크</dd>
+        <dt>질주·개인기</dt><dd>길게 누르면 질주, 짧게 누르면 몸속임<br>↑ 힐투힐　← 마르세유 턴<br>↓ 드래그백　→ 엘라스티코</dd>
+        <dt>크로스</dt><dd>공격 지역 측면에서 패스 ↑ · 게이지로 가까운 쪽부터 먼 쪽까지 조준</dd>
+        <dt>헤딩</dt><dd>노란 원이 헤딩 지점입니다. 공격 시 슛이나 패스를 미리 입력하고, 수비 시 질주 버튼을 짧게 탭해 경합하세요.</dd>
+        <dt>수비</dt><dd>질주·몸싸움 버튼을 길게 눌러 상대에게 붙으면 몸싸움<br>짧게 탭하면 태클 · 빠르게 ← 하드 태클<br>슬라이딩 버튼으로 슬라이딩 태클<br>협력 수비 탭으로 켜기·끄기 · ↓ 쓸면 골키퍼 전진 켜기·끄기<br>협력 수비 중 변경을 누르면 압박하던 선수를 직접 조작합니다.</dd>
+      </dl>
+    </div>
+    <div class="aim-help">방향키로 조준하고 S · W · A · D를 눌렀다 떼세요. 패스는 짧게 누르면 가까운 동료, 길게 누르면 먼 동료를 우선합니다. 가까이서 세게 차면 공이 발에 맞고 튈 수 있습니다. ‘빈 공간’이 뜨면 조준한 방향으로 보냅니다. 주황색 안내에서 차단과 오프사이드 위험을 확인하세요. 공을 받기 전 입력하면 원터치로 연결합니다.</div>
+    <div class="control-title"><span aria-hidden="true">⌨</span> FC 온라인 키 배치</div>
+    <div class="control"><span><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span> 이동</div>
+    <div class="control"><kbd>E</kbd> 질주</div>
+    <div class="control"><kbd>D</kbd> 슛 · 발리 슛 · 길게 압박 및 몸싸움 · 짧게 태클</div>
+    <div class="control"><kbd>S</kbd> 패스 · 선수 변경 · 헤딩 경합</div>
+    <div class="control"><kbd>W</kbd> 스루패스 · 골키퍼 전진 켜기/끄기</div>
+    <div class="control"><kbd>A</kbd> 로빙 패스 · 슬라이딩 태클</div>
+    <div class="control"><kbd>Q</kbd> 침투 요청 · 협력 수비 켜기/끄기</div>
+    <div class="control"><kbd>C</kbd> 짧은 드리블 · 수비 자세</div>
+    <div class="control"><kbd>Z</kbd> + <kbd>D</kbd> 감아차기</div>
+    <div class="control"><kbd>Q</kbd> + <kbd>S</kbd> 패스 후 침투</div>
+    <div class="control"><kbd>Q</kbd> + <kbd>W</kbd> 로빙 스루패스</div>
+    <div class="control"><kbd>Space</kbd> 몸속임</div>
+    <div class="control"><kbd>I</kbd> 힐투힐　<kbd>J</kbd> 마르세유 턴</div>
+    <div class="control"><kbd>K</kbd> 드래그백　<kbd>L</kbd> 엘라스티코</div>
+    <div class="control"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 수비 · 균형 · 공격</div>
+  </footer>
+  <output class="toast" id="toast" hidden></output>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

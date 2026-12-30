@@ -1,0 +1,20 @@
+{
+  "name": "afterkick",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node build.mjs && node local.mjs",
+    "build": "node build.mjs",
+    "start": "node local.mjs",
+    "test": "node --test test/*.test.js",
+    "cf:dev": "npm run build && wrangler d1 migrations apply DB --local && wrangler dev --local",
+    "cf:deploy": "npm run build && node scripts/deploy.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  }
+}
